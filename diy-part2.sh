@@ -36,6 +36,7 @@ fi
 
 # 1a. 主机名 = 机型名：去掉网口与形态后缀（4GE / 2P5G / CU / CT）。
 #     youhua_pt1570_h10_cu_2p5g -> PT1570-H10
+#     youhua_pt1570_h10_ct_2p5g -> PT1570-H10
 #     youhua_pt1570_r10_4ge     -> PT1570-R10
 #     youhua_pt1500_h01_2p5g    -> PT1500-H01
 #     tianyi_tyfza1_4ge         -> TYFZA1
