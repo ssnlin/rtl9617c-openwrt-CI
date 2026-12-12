@@ -39,6 +39,7 @@ on:
           - pt1500-h10
           - pt1500-h01
           - pt1570-h10-cu
+          - pt1570-h10-ct
           - pt1570-r10
       upstream_ref:
         description: "上游分支/标签（auto=按源码自动选择）"
@@ -116,6 +117,7 @@ jobs:
             {"key":"pt1500-h10","profile":"youhua_pt1500_h10_2p5g","name":"PT1500-H10-2.5G","src":"both"},
             {"key":"pt1500-h01","profile":"youhua_pt1500_h01_2p5g","name":"PT1500-H01-2.5G","src":"both"},
             {"key":"pt1570-h10-cu","profile":"youhua_pt1570_h10_cu_2p5g","name":"PT1570-H10-CU-2.5G","src":"both"},
+            {"key":"pt1570-h10-ct","profile":"youhua_pt1570_h10_ct_2p5g","name":"PT1570-H10-CT-2.5G","src":"both"},            
             {"key":"pt1570-r10","profile":"youhua_pt1570_r10_4ge","name":"PT1570-R10-4GE","src":"both"},
             {"key":"tyfza1-4ge","profile":"tianyi_tyfza1_4ge","name":"TYFZA1-4GE","src":"both"},
             {"key":"tyfza1-2p5g-asic","profile":"tianyi_tyfza1_2p5g_asic","name":"TYFZA1-2.5G-ASIC","src":"both"},
