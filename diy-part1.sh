@@ -47,7 +47,7 @@ luci-app-mosdns|https://github.com/sbwml/luci-app-mosdns|v5|luci-app-mosdns
 luci-app-smartdns|https://github.com/pymumu/luci-app-smartdns|master|
 luci-app-tailscale|https://github.com/asvow/luci-app-tailscale|main|
 luci-app-openlist2|https://github.com/sbwml/luci-app-openlist2|main|luci-app-openlist2
-luci-app-lucky|https://github.com/sirpdboy/luci-app-lucky|main|luci-app-lucky
+luci-app-lucky|https://github.com/gdy666/luci-app-lucky|main|luci-app-lucky
 luci-app-owq-wol|https://github.com/isalikai/luci-app-owq-wol|main|
 luci-app-watchdog|https://github.com/sirpdboy/luci-app-watchdog|main|luci-app-watchdog
 luci-app-taskplan|https://github.com/sirpdboy/luci-app-taskplan|main|luci-app-taskplan
@@ -102,12 +102,49 @@ add_plugin() {
 
 while IFS='|' read -r name url br sub; do
   [ -z "$name" ] && continue
+  # lucky 编译链由下方统一处理（前端 + 后端须同仓库同版本），不走通用 add_plugin
+  [ "$name" = "luci-app-lucky" ] && continue
   case " $ENABLED " in
     *" $name "*) add_plugin "$name" "$url" "$br" "$sub" ;;
   esac
 done <<EOF
 $PLUGINS
 EOF
+
+# lucky 编译链：luci-app-lucky（前端）+ lucky（后端）必须同仓库同版本。
+#   OpenWrt 源 (lyq1996)：kenzok8 feed 已提供这两个包，直接沿用，不再拷贝，
+#     否则 package/custom 会出现同名包，污染 package index。
+#   ImmortalWrt 源 (crysister)：没有 kenzok8 feed，rtl9617c-packages 也不含 lucky，
+#     两个包都要从官方 IPK 源码补齐，否则 CONFIG_PACKAGE_lucky=y 找不到包。
+# 用 find -L 跟随 feeds install 生成的软链，避免把"已存在"误判成缺失。
+case " $ENABLED " in
+  *" luci-app-lucky "*)
+    NEED=""
+    for p in luci-app-lucky lucky; do
+      if find -L package -maxdepth 5 -type d -name "$p" 2>/dev/null | grep -q .; then
+        echo "跳过 $p：源码树/feeds 已提供"
+      else
+        NEED="$NEED $p"
+      fi
+    done
+    if [ -n "$NEED" ]; then
+      tmp="$(mktemp -d)/lucky"
+      if clone https://github.com/gdy666/luci-app-lucky "$tmp" main; then
+        for p in $NEED; do
+          if [ -f "$tmp/$p/Makefile" ]; then
+            rm -rf "$PKG_DIR/$p"
+            cp -r "$tmp/$p" "$PKG_DIR/$p"
+            echo "✅ $p -> $PKG_DIR/$p"
+          else
+            echo "::warning::官方仓库缺 $p/Makefile"
+          fi
+        done
+      else
+        echo "::warning::lucky 编译链拉取失败，跳过"
+      fi
+    fi
+    ;;
+esac
 
 # watchdog 是 monorepo：前端依赖 watchdog 本体，两个包都要拷
 case " $ENABLED " in
