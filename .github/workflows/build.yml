@@ -20,7 +20,7 @@ on:
       source:
         description: "上游源码"
         required: true
-        default: crysister/rtl9617c-immortalwrt
+        default: lyq1996/rtl9617c-openwrt
         type: choice
         options:
           - lyq1996/rtl9617c-openwrt
@@ -50,7 +50,7 @@ on:
       plugins:
         description: "可选插件（拉到 package/custom；需在 config 里 =y 才会编译）"
         required: false
-        default: all
+        default: none
         type: choice
         options:
           - none
