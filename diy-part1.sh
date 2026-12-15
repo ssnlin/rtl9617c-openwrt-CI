@@ -31,11 +31,38 @@ clone() {
   fi
 }
 
-# Argon 主题沿用上游 kenzok8 feed 的 luci-theme-argon（自带 po/zh_Hans）。
-# 其中文翻译包由 CONFIG_LUCI_LANG_zh_Hans=y 统一带出，无需换源。
+# ---- 主题兜底（与 plugins 模式无关，始终执行）----
+# Argon 主题原本来自第三方 kenzok8 feed；lyq1996 上游 2026-12-08 起删除了该 feed，
+# luci-theme-argon 包消失，固件就没有可用主题。这里检测：
+#   - 源码树/feeds 里有 Argon（ImmortalWrt 源自带）→ 保持 Argon，不动
+#   - 没有 Argon（lyq1996 源）→ 默认拉入 Fluent 主题
+# Fluent 的设置页 fluent-config 内置在主包内（view/fluent-config.js + /etc/config/fluent），
+# 不需要单独包；默认主题切换由 diy-part2.sh 的 uci-defaults 负责。
+mkdir -p "$PKG_DIR"
+has_argon=0
+if find feeds package -maxdepth 6 -type d -name "luci-theme-argon" 2>/dev/null | grep -q .; then
+  has_argon=1
+fi
+
+if [ "$has_argon" -eq 0 ]; then
+  if find package -maxdepth 6 -type d -name "luci-theme-fluent" 2>/dev/null | grep -q .; then
+    echo "跳过 luci-theme-fluent：源码树已存在同名包"
+  else
+    tmp="$(mktemp -d)/fluent"
+    if clone "https://github.com/LazuliKao/luci-theme-fluent" "$tmp" "package" \
+       && [ -f "$tmp/luci-theme-fluent/Makefile" ]; then
+      cp -r "$tmp/luci-theme-fluent" "$PKG_DIR/luci-theme-fluent"
+      echo "✅ 无 Argon，已注入默认主题 luci-theme-fluent（含 fluent-config）-> $PKG_DIR/luci-theme-fluent"
+    else
+      echo "::warning::luci-theme-fluent 拉取失败，固件可能没有可用主题"
+    fi
+  fi
+else
+  echo "检测到上游 Argon 主题，保持 Argon 为默认"
+fi
 
 if [ "$MODE" = "none" ] || [ -z "$MODE" ]; then
-  echo "未启用可选插件"
+  echo "未启用可选插件（主题兜底已处理）"
   exit 0
 fi
 
@@ -47,7 +74,7 @@ luci-app-mosdns|https://github.com/sbwml/luci-app-mosdns|v5|luci-app-mosdns
 luci-app-smartdns|https://github.com/pymumu/luci-app-smartdns|master|
 luci-app-tailscale|https://github.com/asvow/luci-app-tailscale|main|
 luci-app-openlist2|https://github.com/sbwml/luci-app-openlist2|main|luci-app-openlist2
-luci-app-lucky|https://github.com/gdy666/luci-app-lucky|main|luci-app-lucky
+luci-app-lucky|https://github.com/sirpdboy/luci-app-lucky|main|luci-app-lucky
 luci-app-owq-wol|https://github.com/isalikai/luci-app-owq-wol|main|
 luci-app-watchdog|https://github.com/sirpdboy/luci-app-watchdog|main|luci-app-watchdog
 luci-app-taskplan|https://github.com/sirpdboy/luci-app-taskplan|main|luci-app-taskplan
@@ -102,8 +129,6 @@ add_plugin() {
 
 while IFS='|' read -r name url br sub; do
   [ -z "$name" ] && continue
-  # lucky 编译链由下方统一处理（前端 + 后端须同仓库同版本），不走通用 add_plugin
-  [ "$name" = "luci-app-lucky" ] && continue
   case " $ENABLED " in
     *" $name "*) add_plugin "$name" "$url" "$br" "$sub" ;;
   esac
@@ -111,37 +136,15 @@ done <<EOF
 $PLUGINS
 EOF
 
-# lucky 编译链：luci-app-lucky（前端）+ lucky（后端）必须同仓库同版本。
-#   OpenWrt 源 (lyq1996)：kenzok8 feed 已提供这两个包，直接沿用，不再拷贝，
-#     否则 package/custom 会出现同名包，污染 package index。
-#   ImmortalWrt 源 (crysister)：没有 kenzok8 feed，rtl9617c-packages 也不含 lucky，
-#     两个包都要从官方 IPK 源码补齐，否则 CONFIG_PACKAGE_lucky=y 找不到包。
-# 用 find -L 跟随 feeds install 生成的软链，避免把"已存在"误判成缺失。
+# lucky 编译链：前端 LUCI_DEPENDS:=+lucky，后端 lucky 同仓库同版本，需一并拷入
 case " $ENABLED " in
   *" luci-app-lucky "*)
-    NEED=""
-    for p in luci-app-lucky lucky; do
-      if find -L package -maxdepth 5 -type d -name "$p" 2>/dev/null | grep -q .; then
-        echo "跳过 $p：源码树/feeds 已提供"
-      else
-        NEED="$NEED $p"
-      fi
-    done
-    if [ -n "$NEED" ]; then
-      tmp="$(mktemp -d)/lucky"
-      if clone https://github.com/gdy666/luci-app-lucky "$tmp" main; then
-        for p in $NEED; do
-          if [ -f "$tmp/$p/Makefile" ]; then
-            rm -rf "$PKG_DIR/$p"
-            cp -r "$tmp/$p" "$PKG_DIR/$p"
-            echo "✅ $p -> $PKG_DIR/$p"
-          else
-            echo "::warning::官方仓库缺 $p/Makefile"
-          fi
-        done
-      else
-        echo "::warning::lucky 编译链拉取失败，跳过"
-      fi
+    tmp="$(mktemp -d)/lucky"
+    if clone https://github.com/sirpdboy/luci-app-lucky "$tmp" main \
+       && [ -f "$tmp/lucky/Makefile" ] \
+       && ! find -L package -maxdepth 5 -type d -name lucky 2>/dev/null | grep -q .; then
+      cp -r "$tmp/lucky" "$PKG_DIR/lucky"
+      echo "✅ lucky 后端 -> $PKG_DIR/lucky"
     fi
     ;;
 esac
