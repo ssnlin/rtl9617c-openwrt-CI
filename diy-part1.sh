@@ -223,7 +223,7 @@ luci-app-mosdns|https://github.com/sbwml/luci-app-mosdns|v5|luci-app-mosdns
 luci-app-smartdns|https://github.com/pymumu/luci-app-smartdns|master|
 luci-app-tailscale|https://github.com/asvow/luci-app-tailscale|main|
 luci-app-openlist2|https://github.com/sbwml/luci-app-openlist2|main|luci-app-openlist2
-luci-app-lucky|https://github.com/sirpdboy/luci-app-lucky|main|luci-app-lucky
+luci-app-lucky|https://github.com/gdy666/luci-app-lucky|main|luci-app-lucky
 luci-app-owq-wol|https://github.com/isalikai/luci-app-owq-wol|main|
 luci-app-watchdog|https://github.com/sirpdboy/luci-app-watchdog|main|luci-app-watchdog
 luci-app-taskplan|https://github.com/sirpdboy/luci-app-taskplan|main|luci-app-taskplan
