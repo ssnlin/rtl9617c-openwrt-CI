@@ -171,7 +171,7 @@ ZM_AGENT_OK=0
 [ -f "package/feeds/packages/zmesh-agent/Makefile" ] && ZM_AGENT_OK=1
 if [ "$ZM_LUCI_OK" -eq 0 ] || [ "$ZM_PKG_OK" -eq 0 ]; then
   zmtmp="$(mktemp -d)/zmesh"
-  if clone "https://github.com/xxosdev/zmesh" "$zmtmp" "main"; then
+  if clone "https://github.com/xxxpush/xxmesh" "$zmtmp" "main"; then
     inject_luci_pkg "$zmtmp/luci-app-zmesh" "luci-app-zmesh" "feeds/luci/zmesh-suite"
     inject_packages_pkg "$zmtmp/zmesh" "zmesh" "net"
   else
@@ -182,7 +182,7 @@ else
 fi
 if [ "$ZM_AGENT_OK" -eq 0 ]; then
   zamt="$(mktemp -d)/zmesh-agent"
-  if clone "https://github.com/xxosdev/zmesh-agent" "$zamt" "main"; then
+  if clone "https://github.com/xxxpush/xxmesh-agent" "$zamt" "main"; then
     inject_packages_pkg "$zamt/zmesh-agent" "zmesh-agent" "net"
   else
     echo "::warning::zmesh-agent 拉取失败，固件将不含 zmesh-agent"
