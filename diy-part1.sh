@@ -325,7 +325,7 @@ esac
 case " $ENABLED " in
   *" luci-app-watchdog "*)
     tmp="$(mktemp -d)/wd"
-    if clone https://github.com/sirpdboy/luci-app-watchdog "$tmp" main \
+    if clone https://github.com/gdy666/luci-app-watchdog "$tmp" main \
        && [ -f "$tmp/watchdog/Makefile" ]; then
       inject_packages_pkg "$tmp/watchdog" watchdog net
     fi
