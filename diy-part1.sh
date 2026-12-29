@@ -310,11 +310,11 @@ EOF
 
 # ---- 4.5 monorepo 后端依赖（packages feed）----
 # 这几个前端的 LUCI_DEPENDS 指向同仓库的后端包，需一并注入。
-# lucky：前端 LUCI_DEPENDS:=+lucky
+# lucky：前端与核心必须同源；官方前端依赖官方核心包里的 lucky-call/lucky-watchdog
 case " $ENABLED " in
   *" luci-app-lucky "*)
     tmp="$(mktemp -d)/lucky"
-    if clone https://github.com/sirpdboy/luci-app-lucky "$tmp" main \
+    if clone https://github.com/gdy666/luci-app-lucky "$tmp" main \
        && [ -f "$tmp/lucky/Makefile" ]; then
       inject_packages_pkg "$tmp/lucky" lucky net
     fi
